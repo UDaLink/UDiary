@@ -1,0 +1,85 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode
+*.xcodeproj/
+DerivedData/
+build/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.xcresult
+Timeline.xctimeline
+playground.xcworkspace
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Gradle / Android
+.gradle/
+local.properties
+*.apk
+*.aab
+captures/
+freeRDP/
+
+# HarmonyOS / DevEco
+oh_modules/
+.hvigor/
+build-profile.json5.bak
+*.har
+
+# Node (tooling only)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Rust (future kernel)
+target/
+
+# Local secrets and signing
+*.p12
+*.mobileprovision
+*.cer
+*.pem
+*.keystore
+*.jks
+secrets/
+.env
+.env.*
+
+# Test data and personal archives
+*.udiary
+*.sqlite
+*.sqlite3
+*.db
+test-data/
+fixtures/private/
+
+# Scratch
+.shots/
+*.log
+tmp/
+
+# Local unsigned build output
+dist/
+
+# Xcode macOS build output
+.build-mac/
+
+# Xcode macOS Release build output
+.build-mac-release/
+
+# Xcode iOS build output
+.build-ios/
+.build-ios-release/

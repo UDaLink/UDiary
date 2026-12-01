@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+*.swift text diff=swift
+*.md text
+*.yml text
+*.yaml text
+*.json text
+*.strings text
+*.plist text
+
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary
+*.udiary binary

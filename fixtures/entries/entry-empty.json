@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "notebook_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "body": "",
+  "dated_at": "2026-01-01T00:00:00.000Z",
+  "created_at": "2026-01-01T00:00:00.000Z",
+  "updated_at": "2026-01-01T00:00:00.000Z",
+  "deleted_at": null,
+  "tag_ids": [],
+  "rev": 1,
+  "device_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  "attachments": []
+}

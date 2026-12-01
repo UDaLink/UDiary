@@ -1,0 +1,73 @@
+name: Apple
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/apple/**"
+      - "spec/**"
+      - "fixtures/**"
+      - ".github/workflows/apple.yml"
+  pull_request:
+    paths:
+      - "apps/apple/**"
+      - "spec/**"
+      - "fixtures/**"
+      - ".github/workflows/apple.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: UDiaryCore tests
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Swift version
+        run: swift --version
+      - name: Run package tests
+        working-directory: apps/apple/Packages/UDiaryCore
+        run: swift test
+
+  ios:
+    name: Build iOS app
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: apps/apple
+        run: xcodegen generate
+      - name: Build for simulator
+        working-directory: apps/apple
+        run: |
+          xcodebuild -project UDiary.xcodeproj -scheme UDiary \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug CODE_SIGNING_ALLOWED=NO build
+
+  macos:
+    name: Build macOS app
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: apps/apple
+        run: xcodegen generate
+      - name: Build for macOS
+        working-directory: apps/apple
+        run: |
+          xcodebuild -project UDiary.xcodeproj -scheme UDiaryMac \
+            -configuration Debug -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO build
