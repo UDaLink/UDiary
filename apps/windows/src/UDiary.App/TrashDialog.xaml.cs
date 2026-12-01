@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using UDiary.Core.Domain;
 
 namespace UDiary.Windows;
@@ -7,6 +8,8 @@ namespace UDiary.Windows;
 public sealed partial class TrashDialog : ContentDialog
 {
     private readonly AppModel _model;
+    private Guid? _pendingDeleteId;
+    private Button? _pendingDeleteButton;
 
     public TrashDialog(AppModel model)
     {
@@ -27,24 +30,44 @@ public sealed partial class TrashDialog : ContentDialog
     private void Restore_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.Tag is not DiaryEntry entry) return;
+        ResetPendingDelete();
         _model.RestoreFromTrash(entry.Id);
         UpdateEmpty();
     }
 
-    private async void DeleteForever_Click(object sender, RoutedEventArgs e)
+    private void DeleteForever_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.Tag is not DiaryEntry entry) return;
-        var dialog = new ContentDialog
+        var button = sender as Button;
+
+        // A second ContentDialog cannot be opened while this one is showing.
+        // Use an inline two-step confirmation instead.
+        if (_pendingDeleteId != entry.Id)
         {
-            Title = "彻底删除这篇日记？",
-            Content = "这一步无法撤销。",
-            PrimaryButtonText = "彻底删除",
-            CloseButtonText = "取消",
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = XamlRoot,
-        };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            ResetPendingDelete();
+            _pendingDeleteId = entry.Id;
+            _pendingDeleteButton = button;
+            if (button is not null)
+            {
+                button.Content = "确认删除";
+                button.Foreground = (Brush)Application.Current.Resources["DangerBrush"];
+            }
+            return;
+        }
+
+        ResetPendingDelete();
         _model.PermanentlyDelete(entry.Id);
         UpdateEmpty();
+    }
+
+    private void ResetPendingDelete()
+    {
+        if (_pendingDeleteButton is not null)
+        {
+            _pendingDeleteButton.Content = "彻底删除";
+            _pendingDeleteButton.ClearValue(Control.ForegroundProperty);
+        }
+        _pendingDeleteId = null;
+        _pendingDeleteButton = null;
     }
 }

@@ -15,7 +15,7 @@ public sealed partial class OnboardingView : UserControl
         Loaded += (_, _) => PassphraseBox.Focus(FocusState.Programmatic);
     }
 
-    private async void CreateButton_Click(object sender, RoutedEventArgs e)
+    private void CreateButton_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
         ErrorText.Visibility = Visibility.Collapsed;

@@ -46,6 +46,7 @@ public sealed partial class ShellView : UserControl
         {
             SyncSelectionFromModel();
             UpdateCounts();
+            UpdateSyncStatus();
             UpdateLockOverlay();
             _editor.LoadEntry(_model.SelectedEntry?.Entry);
             if (App.MainWindowInstance is { } window)
@@ -89,14 +90,10 @@ public sealed partial class ShellView : UserControl
                 SyncIcon.Visibility = _model.IsSyncing ? Visibility.Collapsed : Visibility.Visible;
                 break;
             case nameof(AppModel.SyncStatus):
-                SyncStatusText.Text = string.IsNullOrWhiteSpace(_model.SyncStatus)
-                    ? (_model.Settings.IsSyncConfigured ? "尚未同步" : "尚未配置同步")
-                    : _model.SyncStatus;
+                UpdateSyncStatus();
                 break;
             case nameof(AppModel.SyncFailed):
-                SyncDot.Fill = _model.SyncFailed
-                    ? (Brush)Application.Current.Resources["DangerBrush"]
-                    : (Brush)Application.Current.Resources["AccentBrush"];
+                UpdateSyncStatus();
                 break;
             case nameof(AppModel.IsAppLocked):
                 UpdateLockOverlay();
@@ -169,10 +166,20 @@ public sealed partial class ShellView : UserControl
 
     private void UpdateCounts()
     {
-        AllCountText.Text = _model.Entries.Count.ToString();
+        AllCountText.Text = _model.Store.AllEntries().Count.ToString();
         ListCountText.Text = $"{_model.Entries.Count} 篇";
         UpdateEmptyState();
         UpdateConflictBadge();
+    }
+
+    private void UpdateSyncStatus()
+    {
+        SyncStatusText.Text = string.IsNullOrWhiteSpace(_model.SyncStatus)
+            ? (_model.Settings.IsSyncConfigured ? "尚未同步" : "尚未配置同步")
+            : _model.SyncStatus;
+        SyncDot.Fill = _model.SyncFailed
+            ? (Brush)Application.Current.Resources["DangerBrush"]
+            : (Brush)Application.Current.Resources["AccentBrush"];
     }
 
     private void UpdateEmptyState()
@@ -391,9 +398,7 @@ public sealed partial class ShellView : UserControl
     private async void SyncButton_Click(object sender, RoutedEventArgs e)
     {
         await _model.SyncNowAsync();
-        SyncStatusText.Text = string.IsNullOrWhiteSpace(_model.SyncStatus)
-            ? "尚未同步"
-            : _model.SyncStatus;
+        UpdateSyncStatus();
     }
 
     private void SyncAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)

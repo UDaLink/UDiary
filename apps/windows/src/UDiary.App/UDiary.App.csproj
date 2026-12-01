@@ -31,4 +31,32 @@
     <ProjectReference Include="..\UDiary.Core\UDiary.Core.csproj" />
   </ItemGroup>
 
+  <!--
+    WinUI emits compiled XAML (.xbf) and the app resource index (.pri) into the
+    build output, but dotnet publish does not carry them into a portable publish
+    folder by default. Without them an unpackaged app cannot resolve
+    ms-appx:///... at startup.
+  -->
+  <Target Name="IncludeWinUIResourcesInPublish"
+          AfterTargets="ComputeFilesToPublish"
+          Condition="'$(WindowsPackageType)' == 'None'">
+    <ItemGroup>
+      <_WinUIXbf Include="$(TargetDir)*.xbf" />
+      <_WinUIAppPri Include="$(TargetDir)$(TargetName).pri"
+                    Condition="Exists('$(TargetDir)$(TargetName).pri')" />
+      <ResolvedFileToPublish Include="@(_WinUIXbf)">
+        <RelativePath>%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+      <ResolvedFileToPublish Include="@(_WinUIAppPri)">
+        <RelativePath>%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+      <ResolvedFileToPublish Include="@(_WinUIAppPri)">
+        <RelativePath>resources.pri</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
 </Project>

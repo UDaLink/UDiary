@@ -10,6 +10,7 @@ public sealed partial class SettingsDialog : ContentDialog
 {
     private readonly AppModel _model;
     private bool _loading = true;
+    private bool _helloAvailable;
 
     public SettingsDialog(AppModel model)
     {
@@ -44,9 +45,9 @@ public sealed partial class SettingsDialog : ContentDialog
         _loading = false;
         Loaded += async (_, _) =>
         {
-            var available = await _model.IsHelloAvailableAsync();
-            HelloToggle.IsEnabled = available && _model.Settings.AppLockEnabled;
-            HelloNoteText.Text = available
+            _helloAvailable = await _model.IsHelloAvailableAsync();
+            HelloToggle.IsEnabled = _helloAvailable && _model.Settings.AppLockEnabled;
+            HelloNoteText.Text = _helloAvailable
                 ? "Windows Hello 已就绪。冷启动仍需要日记密码。"
                 : "这台电脑未配置可用的 Windows Hello，只能用日记密码解锁。";
         };
@@ -216,7 +217,7 @@ public sealed partial class SettingsDialog : ContentDialog
         if (_loading) return;
         _model.Settings.AppLockEnabled = AppLockToggle.IsOn;
         AutoLockCombo.IsEnabled = AppLockToggle.IsOn;
-        HelloToggle.IsEnabled = AppLockToggle.IsOn && _model.Settings.HelloEnabled;
+        HelloToggle.IsEnabled = _helloAvailable && AppLockToggle.IsOn;
     }
 
     private void AutoLockCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
