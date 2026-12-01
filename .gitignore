@@ -83,3 +83,16 @@ dist/
 # Xcode iOS build output
 .build-ios/
 .build-ios-release/
+
+# .NET / Windows
+**/bin/
+**/obj/
+.vs/
+artifacts/
+*.user
+*.suo
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+
