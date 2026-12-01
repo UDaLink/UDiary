@@ -8,7 +8,7 @@ namespace UDiary.Windows;
 public sealed partial class TrashDialog : ContentDialog
 {
     private readonly AppModel _model;
-    private Guid? _pendingDeleteId;
+    private EntryId? _pendingDeleteId;
     private Button? _pendingDeleteButton;
 
     public TrashDialog(AppModel model)
