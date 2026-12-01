@@ -8,7 +8,65 @@ All notable changes are recorded here. The format follows
 
 ### Added
 
-- HarmonyOS, Android, and Windows clients (planned).
+- HarmonyOS and Android clients (planned).
+
+## [0.2.0] — 2026-12-01
+
+首个三端版本：新增 Windows 客户端，iOS / macOS 升到 0.2.0，三端共用
+同一套本地库、`.udiary` 备份与 WebDAV 同步协议。
+
+### Windows
+
+- 新增 WinUI 3 + C# 客户端，面向 Windows 11 24H2+ x64，自包含 ZIP 分发。
+- 暖纸色三栏工作台：日记本 / 标签侧栏、条目列表、衬线正文编辑器；
+  窄窗口收为两栏 / 单栏，支持专注写作。
+- 首次使用向导：新建加密日记库、从 `.udiary` 备份恢复、连接已有
+  WebDAV 云端库；冷启动密码解锁。
+- 日记本、标签、日记 CRUD；全库 FTS5 trigram 搜索；30 天回收站；
+  冲突记录与本地 / 云端二选一。
+- 550ms 防抖自动保存、草稿恢复、字数与保存状态；`Ctrl+N/F/R/L`
+  快捷键与右键菜单。
+- 加密 `.udiary` 导入 / 导出；WebDAV 测试连接、立即同步、启动与
+  窗口激活自动同步。
+- 设置五页：通用、同步、备份、安全、关于；数据目录定位、
+  Windows Hello 开关、自动锁定。
+- 核心层测试覆盖加密 envelope、JSON fixtures、CJK 搜索、回收站、
+  冲突、备份 roundtrip、两个本地库通过内存 WebDAV 同步。
+- GitHub Actions 增加 Windows 构建、ZIP 打包和启动冒烟测试；冒烟测试
+  会确认主窗口出现，防止 XAML / PRI 资源漏打包。
+
+### iOS
+
+- 版本号升到 0.2.0（build 2），与 macOS / Windows 使用同一套数据格式。
+
+### macOS
+
+- 版本号升到 0.2.0（build 4），Universal 二进制重新构建。
+
+### Fixed
+
+- Windows：`dotnet publish` 默认不会把 WinUI 的 `.xbf` 与应用
+  `resources.pri` 带进发布目录，导致解压后启动找不到 XAML 资源。
+  发布目标现在显式包含这些文件，并用启动冒烟测试兜底。
+- Windows：回收站「彻底删除」不再打开第二个 `ContentDialog`
+  （同一 `XamlRoot` 同时只允许一个），改为行内二次确认。
+- Windows：设置页关闭 App 锁后，Windows Hello 开关不再被错误地
+  重新启用。
+- Windows：状态栏同步文案、全库日记计数在启动和切换筛选时正确刷新。
+
+### Known limitations
+
+- Windows ZIP 未签名，首次运行可能出现 SmartScreen 提示。
+- Windows 端真实 HTTP WebDAV（坚果云等）与 Windows Hello 尚未在
+  多台真机上完整演练；核心同步逻辑有内存 WebDAV 集成测试。
+- Windows 暂不提供 MSIX、自动更新、附件、后台同步与多窗口。
+- iOS IPA 没有签名和描述文件，不能直接安装；没有 TestFlight /
+  App Store 版本。
+- macOS 包使用 ad-hoc 签名，没有 Developer ID，也没有经过公证。
+- 冲突处理界面已实现并有核心测试，但尚未在两台真实设备同时冲突的
+  场景下做完整演练。
+- 暂未提供鸿蒙、Android 客户端。
+- 本地数据库不加密；密码丢失后，云端与备份均无法恢复。
 
 ## [0.1.0] — 2026-12-01
 
