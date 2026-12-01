@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="UDiary.Windows.UnlockView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{StaticResource PaperBrush}">
+        <StackPanel
+            Width="330"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+            <Border
+                Width="72"
+                Height="72"
+                HorizontalAlignment="Center"
+                Background="{StaticResource AccentBrush}"
+                CornerRadius="20">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontFamily="Georgia"
+                    FontSize="36"
+                    Foreground="White"
+                    Text="予" />
+            </Border>
+            <TextBlock
+                Margin="0,16,0,0"
+                HorizontalAlignment="Center"
+                FontFamily="Georgia"
+                FontSize="26"
+                Foreground="{StaticResource InkBrush}"
+                Text="予记" />
+            <TextBlock
+                Margin="0,6,0,0"
+                HorizontalAlignment="Center"
+                FontSize="13"
+                Foreground="{StaticResource MutedInkBrush}"
+                Text="输入日记密码解锁" />
+
+            <PasswordBox
+                x:Name="PassphraseBox"
+                Margin="0,24,0,0"
+                KeyDown="PassphraseBox_KeyDown"
+                PasswordRevealMode="Hidden"
+                PlaceholderText="日记密码" />
+
+            <TextBlock
+                x:Name="ErrorText"
+                Margin="0,8,0,0"
+                FontSize="12"
+                Foreground="{StaticResource DangerBrush}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+
+            <Button
+                x:Name="UnlockButton"
+                Margin="0,12,0,0"
+                HorizontalAlignment="Stretch"
+                Click="UnlockButton_Click"
+                Style="{StaticResource PrimaryButtonStyle}">
+                <Grid Height="22">
+                    <TextBlock
+                        x:Name="UnlockButtonText"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Text="解锁" />
+                    <ProgressRing
+                        x:Name="UnlockProgress"
+                        Width="18"
+                        Height="18"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsActive="False"
+                        Visibility="Collapsed" />
+                </Grid>
+            </Button>
+
+            <TextBlock
+                Margin="0,22,0,0"
+                HorizontalAlignment="Center"
+                FontSize="11"
+                Foreground="{StaticResource FaintInkBrush}"
+                Text="密钥只存在于内存中；退出 App 或重启电脑后需要重新输入密码。"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+</UserControl>

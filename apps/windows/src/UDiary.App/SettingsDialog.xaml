@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="UDiary.Windows.SettingsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="设置"
+    CloseButtonText="完成">
+    <Pivot
+        x:Name="SettingsPivot"
+        Width="700"
+        Height="520"
+        SelectedIndex="0">
+        <PivotItem Header="通用">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="4,6,4,10" Spacing="14">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="界面" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Foreground="{StaticResource MutedInkBrush}" Text="界面语言" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Foreground="{StaticResource MutedInkBrush}"
+                                    Text="跟随系统（简体中文 / English）" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Foreground="{StaticResource MutedInkBrush}" Text="启动位置" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Foreground="{StaticResource MutedInkBrush}"
+                                    Text="回到上次打开的日记本" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Foreground="{StaticResource MutedInkBrush}" Text="编辑器" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Foreground="{StaticResource MutedInkBrush}"
+                                    Text="衬线正文 · 原生文本编辑" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="数据" />
+                            <TextBlock FontSize="11" Foreground="{StaticResource FaintInkBrush}" Text="日记库文件" />
+                            <TextBlock
+                                x:Name="DataPathText"
+                                FontFamily="Consolas"
+                                FontSize="11"
+                                Foreground="{StaticResource MutedInkBrush}"
+                                TextWrapping="Wrap" />
+                            <Button
+                                HorizontalAlignment="Left"
+                                Click="OpenDataFolder_Click"
+                                Content="打开数据目录" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{StaticResource MutedInkBrush}"
+                                Text="日记正文只保存在这台电脑上；开启 WebDAV 同步后，云端保存的是逐条加密后的内容。"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="关于予记" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Foreground="{StaticResource MutedInkBrush}" Text="版本" />
+                                <TextBlock
+                                    x:Name="VersionText"
+                                    Grid.Column="1"
+                                    Foreground="{StaticResource MutedInkBrush}" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Foreground="{StaticResource MutedInkBrush}" Text="系统要求" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Foreground="{StaticResource MutedInkBrush}"
+                                    Text="Windows 11 24H2 或更高（x64）" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </PivotItem>
+
+        <PivotItem Header="同步">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="4,6,4,10" Spacing="14">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="WebDAV" />
+                            <TextBox
+                                x:Name="ServerBox"
+                                Header="服务器地址"
+                                TextChanged="ServerBox_TextChanged" />
+                            <TextBox
+                                x:Name="AccountBox"
+                                Header="账号"
+                                TextChanged="AccountBox_TextChanged" />
+                            <PasswordBox
+                                x:Name="DavPasswordBox"
+                                Header="应用密码"
+                                PasswordChanged="DavPasswordBox_PasswordChanged"
+                                PasswordRevealMode="Hidden" />
+                            <TextBox
+                                x:Name="RootBox"
+                                Header="云端目录"
+                                TextChanged="RootBox_TextChanged" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{StaticResource MutedInkBrush}"
+                                Text="坚果云用户请填写 WebDAV 地址和应用密码，不要使用登录密码。应用密码只加密保存在本机。"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="连接与同步" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button
+                                    x:Name="TestButton"
+                                    Click="TestConnection_Click"
+                                    Content="测试连接" />
+                                <Button
+                                    x:Name="SyncNowButton"
+                                    Click="SyncNow_Click"
+                                    Content="立即同步" />
+                                <ProgressRing
+                                    x:Name="SyncProgress"
+                                    Width="18"
+                                    Height="18"
+                                    IsActive="False"
+                                    Visibility="Collapsed" />
+                            </StackPanel>
+                            <TextBlock
+                                x:Name="SyncStatusText"
+                                FontSize="11"
+                                Foreground="{StaticResource MutedInkBrush}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                x:Name="LastSyncText"
+                                FontSize="11"
+                                Foreground="{StaticResource FaintInkBrush}" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{StaticResource MutedInkBrush}"
+                                Text="启动予记和切回窗口时会自动同步，也可以随时按 Ctrl+R。云端冲突会保留两份，不会静默覆盖。"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </PivotItem>
+
+        <PivotItem Header="备份">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="4,6,4,10" Spacing="14">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="导出一份加密备份" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{StaticResource MutedInkBrush}"
+                                Text="整个日记库打包成一个 .udiary 文件，用日记密码加密。可以放到移动硬盘或另一台设备。"
+                                TextWrapping="Wrap" />
+                            <Button
+                                HorizontalAlignment="Left"
+                                Click="ExportBackup_Click"
+                                Content="导出备份…"
+                                Style="{StaticResource PrimaryButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="从备份合并恢复" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{StaticResource MutedInkBrush}"
+                                Text="选择 .udiary 文件并输入备份时的日记密码。已有的日记不会被删除，按更新时间合并。"
+                                TextWrapping="Wrap" />
+                            <PasswordBox
+                                x:Name="BackupPassphraseBox"
+                                Header="日记密码"
+                                PasswordRevealMode="Hidden" />
+                            <Button
+                                HorizontalAlignment="Left"
+                                Click="ImportBackup_Click"
+                                Content="选择备份并导入…" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock
+                        x:Name="BackupStatusText"
+                        FontSize="12"
+                        Foreground="{StaticResource AccentBrush}"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </ScrollViewer>
+        </PivotItem>
+
+        <PivotItem Header="安全">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="4,6,4,10" Spacing="14">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="锁定" />
+                            <ToggleSwitch
+                                x:Name="AppLockToggle"
+                                Header="离开时自动锁定"
+                                Toggled="AppLockToggle_Toggled" />
+                            <ComboBox
+                                x:Name="AutoLockCombo"
+                                Header="无操作后锁定"
+                                SelectionChanged="AutoLockCombo_SelectionChanged">
+                                <ComboBoxItem Content="1 分钟" Tag="1" />
+                                <ComboBoxItem Content="5 分钟" Tag="5" />
+                                <ComboBoxItem Content="15 分钟" Tag="15" />
+                                <ComboBoxItem Content="30 分钟" Tag="30" />
+                                <ComboBoxItem Content="永不" Tag="0" />
+                            </ComboBox>
+                            <ToggleSwitch
+                                x:Name="HelloToggle"
+                                Header="允许用 Windows Hello 解锁"
+                                Toggled="HelloToggle_Toggled" />
+                            <TextBlock
+                                x:Name="HelloNoteText"
+                                FontSize="11"
+                                Foreground="{StaticResource FaintInkBrush}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="说明" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{StaticResource MutedInkBrush}"
+                                Text="冷启动必须输入日记密码。Windows Hello 只用于 App 运行期间、自动锁定后的快速解锁；密钥不会写入磁盘，退出或重启后失效。"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Button
+                        HorizontalAlignment="Left"
+                        Click="LockNow_Click"
+                        Content="立即锁定…" />
+                </StackPanel>
+            </ScrollViewer>
+        </PivotItem>
+
+        <PivotItem Header="关于">
+            <StackPanel
+                Padding="4,24,4,10"
+                HorizontalAlignment="Center"
+                Spacing="12">
+                <Border
+                    Width="76"
+                    Height="76"
+                    HorizontalAlignment="Center"
+                    Background="{StaticResource AccentBrush}"
+                    CornerRadius="22">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontFamily="Georgia"
+                        FontSize="38"
+                        Foreground="White"
+                        Text="予" />
+                </Border>
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontFamily="Georgia"
+                    FontSize="24"
+                    Foreground="{StaticResource InkBrush}"
+                    Text="予记" />
+                <TextBlock
+                    x:Name="AboutVersionText"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{StaticResource MutedInkBrush}" />
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontSize="13"
+                    Foreground="{StaticResource MutedInkBrush}"
+                    Text="写给自己的，留在自己手里。" />
+                <Border
+                    Width="300"
+                    Margin="0,8"
+                    Background="{StaticResource LineBrush}"
+                    Height="1" />
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontSize="11"
+                    Foreground="{StaticResource FaintInkBrush}"
+                    Text="本地优先 · 端到端加密 · 不需要账号" />
+                <HyperlinkButton
+                    HorizontalAlignment="Center"
+                    Content="github.com/UDaLink/UDiary"
+                    NavigateUri="https://github.com/UDaLink/UDiary" />
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontSize="10"
+                    Foreground="{StaticResource FaintInkBrush}"
+                    Text="© 2026 UDaLink" />
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontSize="10"
+                    Foreground="{StaticResource FaintInkBrush}"
+                    Text="使用 .NET 8、WinUI 3 与 SQLite；加密由本机完成。"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </PivotItem>
+    </Pivot>
+</ContentDialog>

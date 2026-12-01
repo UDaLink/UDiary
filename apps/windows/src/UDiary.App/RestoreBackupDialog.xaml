@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="UDiary.Windows.RestoreBackupDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="从加密备份恢复"
+    CloseButtonText="取消"
+    DefaultButton="Primary"
+    PrimaryButtonClick="PrimaryButton_Click"
+    PrimaryButtonText="恢复">
+    <StackPanel Width="460" Spacing="12">
+        <TextBlock
+            FontSize="13"
+            Foreground="{StaticResource MutedInkBrush}"
+            Text="选择之前从 iPhone、Mac 或 Windows 导出的 .udiary 文件。恢复会用备份里的密码解密，并把内容合并进当前空库。"
+            TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Click="ChooseFile_Click" Content="选择备份文件…" />
+            <TextBlock
+                x:Name="FileNameText"
+                VerticalAlignment="Center"
+                FontSize="12"
+                Foreground="{StaticResource MutedInkBrush}"
+                Text="尚未选择"
+                TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <PasswordBox
+            x:Name="PassphraseBox"
+            Header="日记密码"
+            PasswordRevealMode="Hidden" />
+
+        <TextBlock
+            x:Name="ErrorText"
+            FontSize="12"
+            Foreground="{StaticResource DangerBrush}"
+            TextWrapping="Wrap"
+            Visibility="Collapsed" />
+    </StackPanel>
+</ContentDialog>

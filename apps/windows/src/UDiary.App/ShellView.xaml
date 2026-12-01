@@ -1,0 +1,646 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="UDiary.Windows.ShellView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:UDiary.Core.Storage"
+    xmlns:domain="using:UDiary.Core.Domain"
+    xmlns:local="using:UDiary.Windows">
+    <Grid x:Name="ShellRoot" Background="{StaticResource PaperBrush}" PointerMoved="ShellRoot_PointerMoved">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator
+                Key="N"
+                Invoked="NewEntryAccelerator_Invoked"
+                Modifiers="Control" />
+            <KeyboardAccelerator
+                Key="F"
+                Invoked="SearchAccelerator_Invoked"
+                Modifiers="Control" />
+            <KeyboardAccelerator
+                Key="R"
+                Invoked="SyncAccelerator_Invoked"
+                Modifiers="Control" />
+            <KeyboardAccelerator
+                Key="L"
+                Invoked="LockAccelerator_Invoked"
+                Modifiers="Control" />
+        </Grid.KeyboardAccelerators>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="30" />
+        </Grid.RowDefinitions>
+
+        <!--  Top command bar  -->
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource PanelBrush}"
+            BorderBrush="{StaticResource LineBrush}"
+            BorderThickness="0,0,0,1">
+            <Grid Padding="14,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="9">
+                    <Border
+                        Width="28"
+                        Height="28"
+                        Background="{StaticResource AccentBrush}"
+                        CornerRadius="8">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontFamily="Georgia"
+                            FontSize="16"
+                            Foreground="White"
+                            Text="予" />
+                    </Border>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontFamily="Georgia"
+                        FontSize="17"
+                        Foreground="{StaticResource InkBrush}"
+                        Text="予记" />
+                </StackPanel>
+
+                <Grid
+                    Grid.Column="1"
+                    Width="300"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                    <TextBox
+                        x:Name="SearchBox"
+                        Padding="32,6,8,6"
+                        Background="{StaticResource PaperBrush}"
+                        BorderBrush="{StaticResource LineBrush}"
+                        FontSize="13"
+                        PlaceholderText="搜索正文、标签、日记本"
+                        TextChanged="SearchBox_TextChanged" />
+                    <FontIcon
+                        Margin="10,0,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        Foreground="{StaticResource FaintInkBrush}"
+                        Glyph="&#xE721;"
+                        IsHitTestVisible="False" />
+                </Grid>
+
+                <StackPanel
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="4">
+                    <Button
+                        x:Name="FocusExitButton"
+                        Click="FocusExitButton_Click"
+                        Style="{StaticResource QuietButtonStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon FontSize="12" Glyph="&#xE711;" />
+                            <TextBlock Text="退出专注" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button
+                        x:Name="ConflictButton"
+                        Click="ConflictButton_Click"
+                        Style="{StaticResource QuietButtonStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <FontIcon FontSize="14" Foreground="#B26A00" Glyph="&#xE7BA;" />
+                            <TextBlock x:Name="ConflictCountText" FontSize="12" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button
+                        x:Name="SyncButton"
+                        Click="SyncButton_Click"
+                        Style="{StaticResource QuietButtonStyle}"
+                        ToolTipService.ToolTip="立即同步（Ctrl+R）">
+                        <Grid Width="20" Height="20">
+                            <FontIcon x:Name="SyncIcon" FontSize="15" Glyph="&#xE895;" />
+                            <ProgressRing
+                                x:Name="SyncProgress"
+                                Width="16"
+                                Height="16"
+                                IsActive="False"
+                                Visibility="Collapsed" />
+                        </Grid>
+                    </Button>
+
+                    <Button
+                        x:Name="NewEntryButton"
+                        Click="NewEntryButton_Click"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        ToolTipService.ToolTip="新建日记（Ctrl+N）">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon FontSize="13" Glyph="&#xE70F;" />
+                            <TextBlock FontSize="12" Text="新建" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource QuietButtonStyle}" ToolTipService.ToolTip="更多">
+                        <FontIcon FontSize="15" Glyph="&#xE712;" />
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuFlyoutItem Click="FocusMode_Click" Text="专注写作" />
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem Click="Trash_Click" Text="最近删除" />
+                                <MenuFlyoutItem
+                                    x:Name="ConflictMenuItem"
+                                    Click="ConflictButton_Click"
+                                    Text="同步冲突" />
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem Click="Settings_Click" Text="设置…" />
+                                <MenuFlyoutItem Click="LockNow_Click" Text="立即锁定日记库" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!--  Three-column workbench  -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumn" Width="236" />
+                <ColumnDefinition x:Name="SidebarSeparatorColumn" Width="1" />
+                <ColumnDefinition x:Name="ListColumn" Width="332" />
+                <ColumnDefinition x:Name="ListSeparatorColumn" Width="1" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Grid
+                x:Name="SidebarRoot"
+                Grid.Column="0"
+                Padding="10,10,8,8"
+                Background="{StaticResource PanelBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Button
+                    x:Name="AllEntriesButton"
+                    Grid.Row="0"
+                    Padding="10,7"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Background="{StaticResource AccentSoftBrush}"
+                    BorderThickness="0"
+                    Click="AllEntriesButton_Click"
+                    CornerRadius="7">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Grid.Column="0"
+                            FontSize="14"
+                            Foreground="{StaticResource AccentBrush}"
+                            Glyph="&#xE8A5;" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            FontSize="13"
+                            Foreground="{StaticResource InkBrush}"
+                            Text="所有日记" />
+                        <TextBlock
+                            x:Name="AllCountText"
+                            Grid.Column="2"
+                            VerticalAlignment="Center"
+                            FontSize="11"
+                            Foreground="{StaticResource FaintInkBrush}" />
+                    </Grid>
+                </Button>
+
+                <Grid Grid.Row="1" Margin="8,14,4,4">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource SectionLabelStyle}"
+                        Text="日记本" />
+                    <Button
+                        Padding="4"
+                        HorizontalAlignment="Right"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="NewNotebook_Click"
+                        ToolTipService.ToolTip="新建日记本">
+                        <FontIcon FontSize="11" Glyph="&#xE710;" />
+                    </Button>
+                </Grid>
+
+                <ListView
+                    x:Name="NotebookList"
+                    Grid.Row="2"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    HorizontalContentAlignment="Stretch"
+                    SelectionChanged="NotebookList_SelectionChanged"
+                    SelectionMode="Single">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="MinHeight" Value="34" />
+                            <Setter Property="Padding" Value="8,0" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="core:NotebookSummary">
+                            <Grid>
+                                <Grid.ContextFlyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutItem
+                                            Click="RenameNotebook_Click"
+                                            Tag="{x:Bind}"
+                                            Text="重命名" />
+                                        <MenuFlyoutItem
+                                            Click="DeleteNotebook_Click"
+                                            Tag="{x:Bind}"
+                                            Text="删除" />
+                                    </MenuFlyout>
+                                </Grid.ContextFlyout>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon
+                                    Grid.Column="0"
+                                    FontSize="13"
+                                    Foreground="{StaticResource MutedInkBrush}"
+                                    Glyph="&#xE8F1;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="{StaticResource InkBrush}"
+                                    Text="{x:Bind Notebook.Name}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource FaintInkBrush}"
+                                    Text="{x:Bind EntryCount}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <Grid Grid.Row="3" Margin="8,14,4,4">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource SectionLabelStyle}"
+                        Text="标签" />
+                    <Button
+                        Padding="4"
+                        HorizontalAlignment="Right"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="NewTag_Click"
+                        ToolTipService.ToolTip="新建标签">
+                        <FontIcon FontSize="11" Glyph="&#xE710;" />
+                    </Button>
+                </Grid>
+
+                <ListView
+                    x:Name="TagList"
+                    Grid.Row="4"
+                    MaxHeight="180"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    HorizontalContentAlignment="Stretch"
+                    SelectionChanged="TagList_SelectionChanged"
+                    SelectionMode="Single">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="MinHeight" Value="30" />
+                            <Setter Property="Padding" Value="8,0" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="domain:Tag">
+                            <Grid>
+                                <Grid.ContextFlyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutItem
+                                            Click="RenameTag_Click"
+                                            Tag="{x:Bind}"
+                                            Text="重命名" />
+                                        <MenuFlyoutItem
+                                            Click="DeleteTag_Click"
+                                            Tag="{x:Bind}"
+                                            Text="删除" />
+                                    </MenuFlyout>
+                                </Grid.ContextFlyout>
+                                <TextBlock
+                                    FontSize="13"
+                                    Foreground="{StaticResource MutedInkBrush}"
+                                    Text="{x:Bind Name, Mode=OneWay}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <StackPanel Grid.Row="5" Margin="0,10,0,0" Spacing="2">
+                    <Button
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Click="Trash_Click"
+                        Style="{StaticResource QuietButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="13" Glyph="&#xE74D;" />
+                            <TextBlock FontSize="12" Text="最近删除" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Click="Settings_Click"
+                        Style="{StaticResource QuietButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="13" Glyph="&#xE713;" />
+                            <TextBlock FontSize="12" Text="设置…" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Column="1" Background="{StaticResource LineBrush}" />
+
+            <Grid
+                x:Name="EntryListRoot"
+                Grid.Column="2"
+                Background="{StaticResource PaperBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="1" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Padding="16,12,12,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock
+                            x:Name="ListTitle"
+                            MaxLines="1"
+                            FontFamily="Georgia"
+                            FontSize="16"
+                            Foreground="{StaticResource InkBrush}"
+                            Text="所有日记"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="ListCountText"
+                            Margin="0,3,0,0"
+                            FontSize="11"
+                            Foreground="{StaticResource FaintInkBrush}" />
+                    </StackPanel>
+                    <Button
+                        x:Name="ClearSearchButton"
+                        Grid.Column="1"
+                        Click="ClearSearchButton_Click"
+                        Style="{StaticResource QuietButtonStyle}"
+                        Visibility="Collapsed">
+                        <FontIcon FontSize="12" Glyph="&#xE711;" />
+                    </Button>
+                </Grid>
+
+                <Border Grid.Row="1" Background="{StaticResource LineBrush}" />
+
+                <Grid Grid.Row="2">
+                    <ListView
+                        x:Name="EntryList"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        HorizontalContentAlignment="Stretch"
+                        SelectionChanged="EntryList_SelectionChanged"
+                        SelectionMode="Single">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,1" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:EntryListItem">
+                                <Grid Padding="14,10,12,10">
+                                    <Grid.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem
+                                                Click="DeleteEntry_Click"
+                                                Tag="{x:Bind}"
+                                                Text="删除" />
+                                        </MenuFlyout>
+                                    </Grid.ContextFlyout>
+                                    <StackPanel Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="{StaticResource FaintInkBrush}"
+                                                Text="{x:Bind DateText}" />
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="{StaticResource FaintInkBrush}"
+                                                Text="·"
+                                                Visibility="{x:Bind NotebookVisibility}" />
+                                            <TextBlock
+                                                MaxWidth="170"
+                                                FontSize="11"
+                                                Foreground="{StaticResource FaintInkBrush}"
+                                                Text="{x:Bind NotebookName}"
+                                                TextTrimming="CharacterEllipsis"
+                                                Visibility="{x:Bind NotebookVisibility}" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            FontSize="13"
+                                            Foreground="{StaticResource InkBrush}"
+                                            LineHeight="20"
+                                            MaxLines="2"
+                                            Text="{x:Bind Excerpt}"
+                                            TextTrimming="CharacterEllipsis"
+                                            TextWrapping="Wrap" />
+                                        <TextBlock
+                                            FontSize="10"
+                                            Foreground="{StaticResource AccentBrush}"
+                                            Text="{x:Bind TagsText}"
+                                            TextTrimming="CharacterEllipsis"
+                                            Visibility="{x:Bind TagsVisibility}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <StackPanel
+                        x:Name="EmptyListState"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="8"
+                        Visibility="Collapsed">
+                        <FontIcon
+                            HorizontalAlignment="Center"
+                            FontSize="26"
+                            Foreground="{StaticResource FaintInkBrush}"
+                            Glyph="&#xE8A5;" />
+                        <TextBlock
+                            x:Name="EmptyListTitle"
+                            HorizontalAlignment="Center"
+                            FontSize="14"
+                            Foreground="{StaticResource MutedInkBrush}"
+                            Text="这一本还是空白" />
+                        <TextBlock
+                            x:Name="EmptyListMessage"
+                            HorizontalAlignment="Center"
+                            FontSize="12"
+                            Foreground="{StaticResource FaintInkBrush}"
+                            Text="写下第一篇。" />
+                        <Button
+                            Margin="0,4,0,0"
+                            HorizontalAlignment="Center"
+                            Click="NewEntryButton_Click"
+                            Content="新建日记"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <Border Grid.Column="3" Background="{StaticResource LineBrush}" />
+
+            <ContentControl
+                x:Name="EditorHost"
+                Grid.Column="4"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch" />
+        </Grid>
+
+        <!--  Status bar  -->
+        <Border
+            Grid.Row="2"
+            Background="{StaticResource PanelBrush}"
+            BorderBrush="{StaticResource LineBrush}"
+            BorderThickness="0,1,0,0">
+            <Grid Padding="14,0">
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="10"
+                    Foreground="{StaticResource FaintInkBrush}"
+                    Text="本地优先 · 端到端加密 · 不需要账号" />
+                <StackPanel
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="6">
+                    <Ellipse
+                        x:Name="SyncDot"
+                        Width="5"
+                        Height="5"
+                        Fill="{StaticResource FaintInkBrush}" />
+                    <TextBlock
+                        x:Name="SyncStatusText"
+                        FontSize="10"
+                        Foreground="{StaticResource FaintInkBrush}"
+                        Text="尚未配置同步" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!--  Lock overlay  -->
+        <Grid
+            x:Name="LockOverlay"
+            Grid.RowSpan="3"
+            Canvas.ZIndex="20"
+            Background="#A6000000"
+            Visibility="Collapsed">
+            <Border
+                Width="370"
+                Padding="28,26"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="16">
+                <StackPanel Spacing="10">
+                    <FontIcon
+                        HorizontalAlignment="Center"
+                        FontSize="32"
+                        Foreground="{StaticResource AccentBrush}"
+                        Glyph="&#xE72E;" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontFamily="Georgia"
+                        FontSize="20"
+                        Foreground="{StaticResource InkBrush}"
+                        Text="日记已上锁" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        Foreground="{StaticResource MutedInkBrush}"
+                        Text="用 Windows Hello 或日记密码继续" />
+                    <PasswordBox
+                        x:Name="LockPasswordBox"
+                        Margin="0,8,0,0"
+                        KeyDown="LockPasswordBox_KeyDown"
+                        PasswordRevealMode="Hidden"
+                        PlaceholderText="日记密码" />
+                    <TextBlock
+                        x:Name="LockErrorText"
+                        FontSize="12"
+                        Foreground="{StaticResource DangerBrush}"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                    <StackPanel
+                        Margin="0,4,0,0"
+                        HorizontalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Button
+                            x:Name="LockPasswordButton"
+                            Click="LockPasswordButton_Click"
+                            Content="解锁"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button
+                            x:Name="HelloButton"
+                            Click="HelloButton_Click"
+                            Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon FontSize="14" Glyph="&#xE8D7;" />
+                                <TextBlock Text="Windows Hello" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <ProgressRing
+                        x:Name="LockProgress"
+                        Width="18"
+                        Height="18"
+                        HorizontalAlignment="Center"
+                        IsActive="False"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
