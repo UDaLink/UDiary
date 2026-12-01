@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using UDiary.Core.Domain;
+using UDiary.Core.Storage;
 using Windows.System;
 
 namespace UDiary.Windows;
