@@ -48,6 +48,10 @@ jobs:
         run: |
           Get-ChildItem -Recurse apps/windows/src/UDiary.App/obj | Where-Object { $_.Extension -in ".pri", ".xbf" -or $_.Name -like "*MainWindow*" } | Select-Object -ExpandProperty FullName
           Get-Content apps/windows/src/UDiary.App/obj/x64/Release/net8.0-windows10.0.22621.0/win-x64/MainWindow.g.cs -TotalCount 80
+      - name: Inspect build and publish resources
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse apps/windows/src/UDiary.App/bin | Where-Object { $_.Extension -in ".pri", ".xbf" } | Select-Object -ExpandProperty FullName
       - name: Publish portable ZIP
         shell: pwsh
         run: |
@@ -59,6 +63,7 @@ jobs:
             -p:WindowsPackageType=None `
             -p:GenerateAppxPackageOnBuild=false `
             -o $out
+          Get-ChildItem -Recurse $out | Where-Object { $_.Extension -in ".pri", ".xbf" } | Select-Object -ExpandProperty FullName
           Compress-Archive -Path "$out\*" -DestinationPath "artifacts/UDiary-0.2.0-windows-x64.zip" -Force
       - uses: actions/upload-artifact@v4
         with:
