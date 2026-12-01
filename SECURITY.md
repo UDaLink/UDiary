@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| 0.1.x (iOS and macOS, pre-release) | Yes, best effort |
-| Older | No |
+| 0.2.x (iOS, macOS, Windows) | Yes, best effort |
+| 0.1.x | No |
 
 ## Reporting a vulnerability
 
@@ -28,7 +28,7 @@ unless you prefer to stay anonymous. There is no bug bounty.
 
 In scope:
 
-- envelope, KDF, or Keychain handling in `UDiaryCore`;
+- envelope, KDF, Keychain, or Windows DPAPI handling;
 - sync merge, conflict, or deletion logic that loses or leaks data;
 - backup import parsing (ZIP, manifest, payload);
 - path handling in the WebDAV client.
